@@ -65,7 +65,7 @@ if ChatGPT is not configured or the API call fails.
 Preview the reminder without sending email:
 
 ```bash
-python -m birthday_reminder_agent.agent \
+python3 -m birthday_reminder_agent.agent \
   --members data/team_members.example.json \
   --today 2026-08-09 \
   --dry-run
@@ -74,13 +74,13 @@ python -m birthday_reminder_agent.agent \
 Send real email reminders for today's birthdays:
 
 ```bash
-python -m birthday_reminder_agent.agent --members data/team_members.json
+python3 -m birthday_reminder_agent.agent --members data/team_members.json
 ```
 
 Send reminders one day before the birthday:
 
 ```bash
-python -m birthday_reminder_agent.agent \
+python3 -m birthday_reminder_agent.agent \
   --members data/team_members.json \
   --lead-days 1
 ```
@@ -96,7 +96,7 @@ Use cron on a server or VM to run the agent every morning:
 Alternatively, keep the process running and let it check every 24 hours:
 
 ```bash
-python -m birthday_reminder_agent.agent \
+python3 -m birthday_reminder_agent.agent \
   --members data/team_members.json \
   --watch \
   --interval-seconds 86400
@@ -107,5 +107,5 @@ Cron is usually preferred because it is simpler to restart and monitor.
 ### Run tests
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
