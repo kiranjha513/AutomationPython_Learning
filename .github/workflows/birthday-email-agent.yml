@@ -1,0 +1,46 @@
+name: Birthday Email Agent
+
+on:
+  schedule:
+    # Runs every day at 09:00 UTC. Adjust this if your team uses another timezone.
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run without sending email"
+        required: false
+        default: "true"
+
+jobs:
+  send-birthday-email:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TEAM_BIRTHDAYS_CSV: team_birthdays.csv
+      BIRTHDAY_TIMEZONE: ${{ vars.BIRTHDAY_TIMEZONE || 'UTC' }}
+      BIRTHDAY_LEAP_DAY_POLICY: ${{ vars.BIRTHDAY_LEAP_DAY_POLICY || 'feb28' }}
+      BIRTHDAY_CC: ${{ vars.BIRTHDAY_CC }}
+      BIRTHDAY_BCC: ${{ secrets.BIRTHDAY_BCC }}
+      BIRTHDAY_SUBJECT_TEMPLATE: ${{ vars.BIRTHDAY_SUBJECT_TEMPLATE }}
+      BIRTHDAY_BODY_TEMPLATE: ${{ vars.BIRTHDAY_BODY_TEMPLATE }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SMTP_USE_TLS: ${{ vars.SMTP_USE_TLS || 'true' }}
+      SMTP_USE_SSL: ${{ vars.SMTP_USE_SSL || 'false' }}
+      MAIL_FROM: ${{ secrets.MAIL_FROM }}
+      MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME || 'Birthday Agent' }}
+      BIRTHDAY_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send birthday emails
+        run: python birthday_email_agent.py
