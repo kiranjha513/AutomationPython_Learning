@@ -104,9 +104,18 @@ def load_team_members(csv_path: str | Path) -> list[TeamMember]:
 def parse_birthday(value: str) -> tuple[int, int]:
     stripped_value = value.strip()
 
-    for date_format in ("%m-%d", "%Y-%m-%d"):
+    if len(stripped_value) == 5 and stripped_value.count("-") == 1:
+        month_text, day_text = stripped_value.split("-")
         try:
-            parsed = datetime.strptime(stripped_value, date_format)
+            month = int(month_text)
+            day = int(day_text)
+        except ValueError:
+            month = day = 0
+        if is_valid_month_day(month, day):
+            return month, day
+    else:
+        try:
+            parsed = date.fromisoformat(stripped_value)
             return parsed.month, parsed.day
         except ValueError:
             pass
@@ -114,6 +123,24 @@ def parse_birthday(value: str) -> tuple[int, int]:
     raise ValueError(
         f"Unsupported birthday '{value}'. Use MM-DD or YYYY-MM-DD format."
     )
+
+
+def is_valid_month_day(month: int, day: int) -> bool:
+    days_by_month = {
+        1: 31,
+        2: 29,
+        3: 31,
+        4: 30,
+        5: 31,
+        6: 30,
+        7: 31,
+        8: 31,
+        9: 30,
+        10: 31,
+        11: 30,
+        12: 31,
+    }
+    return 1 <= day <= days_by_month.get(month, 0)
 
 
 def birthday_matches(
